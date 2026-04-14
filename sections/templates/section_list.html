@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}My Sections{% endblock %}
+{% block page_title %}My Sections{% endblock %}
+{% block title %}My Sections{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 0;
+        margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .btn-create {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-create:hover {
+        background: #a06947;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* stats bar */
+    .stats-bar {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 32px;
+    }
+
+    .stat-item .stat-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2563eb;
+        line-height: 1;
+    }
+
+    .stat-item .stat-label {
+        font-size: 0.78rem;
+        color: #6b7280;
+        margin-top: 3px;
+    }
+
+    /* section cards */
+    .section-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 15px;
+        transition: box-shadow 0.2s, transform 0.2s;
+        height: 100%;
+        position: relative;
+    }
+
+    .section-card:hover {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .section-badge {
+        display: inline-block;
+        background: #eff6ff;
+        color: #4B2E2B;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+        margin-bottom: 12px;
+    }
+
+    .section-name {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+
+    .section-year {
+        font-size: 0.82rem;
+        color: #6b7280;
+        margin-bottom: 12px;
+    }
+
+    .section-desc {
+        font-size: 0.85rem;
+        color: #4b5563;
+        border-top: 1px solid #f3f4f6;
+        padding-top: 12px;
+        margin-top: 12px;
+    }
+
+    .card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .btn-edit {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1.5px solid #2563eb;
+        color: #2563eb;
+        transition: all 0.2s;
+    }
+
+    .btn-edit:hover {
+        background: #2563eb;
+        color: white;
+    }
+
+    .btn-delete {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1.5px solid #ef4444;
+        color: #ef4444;
+        transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+        background: #ef4444;
+        color: white;
+    }
+
+    /* empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 14px;
+        border: 2px dashed #e5e7eb;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        color: #d1d5db;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .empty-state h5 {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #9ca3af;
+        font-size: 0.875rem;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center" style="margin-left: 15px;">
+            <div>
+                <h1><i class="bi bi-collection me-2 text-[#a06947]"></i>My Sections</h1>
+                <p>Manage your class sections and student groups</p>
+            </div>
+            <a href="{% url 'section_create' %}" class="btn-create">
+                <i class="bi bi-plus-lg"></i> New Section
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-number">{{ total }}</div>
+            <div class="stat-label">Total Sections</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number" style="color: #10b981;">
+                <!--
+                sections|length uses Django's built-in length filter.
+                We're showing total sections for now.
+                When we add students, we'll show student count here.
+                -->
+                {{ sections|length }}
+            </div>
+            <div class="stat-label">Active This Year</div>
+        </div>
+    </div>
+
+    <!-- Sections Grid -->
+    {% if sections %}
+    <div class="row g-3">
+        {% for section in sections %}
+        <div class="col-md-4 col-sm-6">
+            <div class="section-card">
+
+                <!-- Grade Level Badge -->
+                <span class="section-badge">
+                    <i class="bi bi-bookmark-fill me-1"></i>{{ section.grade_level }}
+                </span>
+
+                <!-- Section Name -->
+                <div class="section-name">{{ section.name }}</div>
+                <div class="section-year">
+                    <i class="bi bi-calendar3 me-1"></i>S.Y. {{ section.school_year }}
+                </div>
+
+                <!-- Description (if any) -->
+                {% if section.description %}
+                <div class="section-desc">{{ section.description }}</div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="card-actions">
+                    <a href="{% url 'student_list' section_pk=section.pk %}" class="btn-edit"
+                        style="background:#8C5A3C; color:white; border-color:#8C5A3C;">
+                        <i class="bi bi-people me-1"></i>Students
+                    </a>
+                    <a href="{% url 'attendance_history' section_pk=section.pk %}" class="btn-edit"
+                        style="background:#10b981; color:white; border-color:#10b981;">
+                        <i class="bi bi-clock-history me-1"></i>History
+                    </a>
+                    <a href="{% url 'section_edit' section.pk %}" class="btn-edit">
+                        <i class="bi bi-pencil me-2"></i>Edit
+                    </a>
+                    <a href="{% url 'section_delete' section.pk %}" class="btn-delete">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty State - shown when teacher has no sections yet -->
+    <div class="empty-state">
+        <i class="bi bi-collection"></i>
+        <h5>No sections yet</h5>
+        <p>Create your first section to start managing student attendance.</p>
+        <a href="{% url 'section_create' %}" class="btn-create">
+            <i class="bi bi-plus-lg me-1"></i>Create First Section
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

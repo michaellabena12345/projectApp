@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Attendance{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i>
+<span class="crumb-current">{{ session.date|date:"M d, Y" }}</span>{% endblock %}
+
+{% block title %}Attendance — {{ session.date }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 0;
+        margin-bottom: 32px;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .breadcrumb-nav a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .page-header h1 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .btn-edit-attendance {
+        background: white;
+        color: #a06947;
+        border: 1.5px solid #a06947;
+        border-radius: 5px;
+        padding: 9px 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s;
+    }
+
+    .btn-edit-attendance:hover {
+        background: #a06947;
+        color: white;
+    }
+
+    /* Summary cards row */
+    .summary-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        text-align: center;
+    }
+
+    .summary-card .count {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .summary-card .label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Detail table */
+    .detail-table-wrap {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .detail-table-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead th {
+        background: #f9fafb;
+        padding: 12px 20px;
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.15s;
+    }
+
+    tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    tbody tr:hover {
+        background: #fafafa;
+    }
+
+    tbody td {
+        padding: 13px 20px;
+        font-size: 0.875rem;
+        color: #374151;
+        vertical-align: middle;
+    }
+
+    .student-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .avatar-male {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .avatar-female {
+        background: #fce7f3;
+        color: #be185d;
+    }
+
+    /* Status badges */
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-P {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .badge-A {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .badge-L {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-E {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    @media (max-width: 576px) {
+        .summary-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <div style="margin-left: 15px;" class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1>
+                    <i class="bi bi-clipboard-data me-2 text-primary"></i>
+                    {{ session.section.grade_level }} — {{ session.section.name }}
+                </h1>
+                <p>{{ session.date|date:"l, F j, Y" }} &nbsp;·&nbsp; {{ summary.total }} students</p>
+            </div>
+
+            <!-- Edit button goes back to the marking page -->
+            <a href="{% url 'attendance_mark' section_pk=session.section.pk date_str=session.date|date:'Y-m-d' %}"
+                class="btn-edit-attendance">
+                <i class="bi bi-pencil"></i> Edit Attendance
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="summary-card">
+            <div class="count" style="color:#10b981;">{{ summary.present }}</div>
+            <div class="label" style="color:#10b981;">Present</div>
+        </div>
+        <div class="summary-card">
+            <div class="count" style="color:#ef4444;">{{ summary.absent }}</div>
+            <div class="label" style="color:#ef4444;">Absent</div>
+        </div>
+        <div class="summary-card">
+            <div class="count" style="color:#f59e0b;">{{ summary.late }}</div>
+            <div class="label" style="color:#f59e0b;">Late</div>
+        </div>
+        <div class="summary-card">
+            <div class="count" style="color:#6366f1;">{{ summary.excused }}</div>
+            <div class="label" style="color:#6366f1;">Excused</div>
+        </div>
+    </div>
+
+    <!-- Records Table -->
+    <div class="detail-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                <tr>
+                    <td style="color:#d1d5db; font-size:0.8rem;">{{ forloop.counter }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="student-avatar
+                                {% if record.student.gender == 'M' %}avatar-male{% else %}avatar-female{% endif %}">
+                                {{ record.student.first_name|slice:":1" }}{{ record.student.last_name|slice:":1" }}
+                            </div>
+                            <span style="font-weight:600; color:#111827;">
+                                {{ record.student.get_full_name }}
+                            </span>
+                        </div>
+                    </td>
+                    <td style="color:#9ca3af; font-size:0.82rem;">
+                        {{ record.student.student_id }}
+                    </td>
+                    <td>
+                        <span class="badge-status badge-{{ record.status }}">
+                            {% if record.status == 'P' %}<i class="bi bi-check-circle"></i>
+                            {% elif record.status == 'A' %}<i class="bi bi-x-circle"></i>
+                            {% elif record.status == 'L' %}<i class="bi bi-clock"></i>
+                            {% else %}<i class="bi bi-journal-check"></i>{% endif %}
+                            {{ record.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="color:#6b7280; font-size:0.82rem;">
+                        {{ record.remarks|default:"—" }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

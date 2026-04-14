@@ -1,0 +1,593 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Take Attendance{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i><span class="crumb-current">
+    {{section.grade_level }} — {{ section.name }}</span>{% endblock %}
+
+{% block title %}Mark Attendance — {{ section.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 20px 0;
+        margin-bottom: 28px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .breadcrumb-nav a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .page-header h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.82rem;
+        margin: 3px 0 0;
+    }
+
+    .btn-save {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 24px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-save:hover {
+        background: #a06947;
+        transform: translateY(-1px);
+    }
+
+    /* Quick action buttons: Mark All Present etc. */
+    .quick-actions {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 14px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .quick-actions span {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #6b7280;
+        margin-right: 4px;
+    }
+
+    .btn-quick {
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border: 1.5px solid;
+        cursor: pointer;
+        background: white;
+        transition: all 0.15s;
+    }
+
+    .btn-quick-present {
+        border-color: #10b981;
+        color: #065f46;
+    }
+
+    .btn-quick-present:hover {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-quick-absent {
+        border-color: #ef4444;
+        color: #991b1b;
+    }
+
+    .btn-quick-absent:hover {
+        background: #ef4444;
+        color: white;
+    }
+
+    .btn-quick-late {
+        border-color: #f59e0b;
+        color: #92400e;
+    }
+
+    .btn-quick-late:hover {
+        background: #f59e0b;
+        color: white;
+    }
+
+    /* student attendance rows */
+    .attendance-table {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .table-header-bar {
+        padding: 16px 24px;
+        border-bottom: 1px solid #f3f4f6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header-bar h6 {
+        font-weight: 700;
+        color: #4B2E2B;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .student-count-badge {
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    /* Each student row */
+    .student-row {
+        display: flex;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid #f9fafb;
+        gap: 16px;
+        transition: background 0.15s;
+    }
+
+    .student-row:last-child {
+        border-bottom: none;
+    }
+
+    .student-row:hover {
+        background: #fafafa;
+    }
+
+    /* Avatar */
+    .student-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .avatar-male {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .avatar-female {
+        background: #fce7f3;
+        color: #be185d;
+    }
+
+    /* Student name section */
+    .student-info {
+        flex: 0 0 200px;
+    }
+
+    .student-name-text {
+        font-weight: 600;
+        color: #111827;
+        font-size: 0.9rem;
+        line-height: 1.3;
+    }
+
+    .student-id-small {
+        font-size: 0.72rem;
+        color: #9ca3af;
+    }
+
+    /* Radio button group */
+    .status-group {
+        display: flex;
+        gap: 8px;
+        flex: 1;
+        flex-wrap: wrap;
+    }
+
+    /* Custom radio button styling */
+    .status-option {
+        display: none;
+        /* hide the actual radio input */
+    }
+
+    .status-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 2px solid #e5e7eb;
+        color: #6b7280;
+        transition: all 0.15s;
+        user-select: none;
+        white-space: nowrap;
+    }
+
+    .status-label:hover {
+        border-color: #9ca3af;
+        color: #374151;
+    }
+
+    /* When radio is checked, style its label */
+    .status-option:checked+.status-label {
+        border-width: 2px;
+    }
+
+    /* Present */
+    .status-option[value="P"]:checked+.status-label {
+        background: #d1fae5;
+        border-color: #10b981;
+        color: #065f46;
+    }
+
+    /* Absent */
+    .status-option[value="A"]:checked+.status-label {
+        background: #fee2e2;
+        border-color: #ef4444;
+        color: #991b1b;
+    }
+
+    /* Late */
+    .status-option[value="L"]:checked+.status-label {
+        background: #fef3c7;
+        border-color: #f59e0b;
+        color: #92400e;
+    }
+
+    /* Excused */
+    .status-option[value="E"]:checked+.status-label {
+        background: #e0e7ff;
+        border-color: #6366f1;
+        color: #3730a3;
+    }
+
+    /* Remarks input */
+    .remarks-input {
+        flex: 0 0 200px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+        color: #374151;
+        transition: border-color 0.2s;
+    }
+
+    .remarks-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    }
+
+    /* Summary counter bar at the bottom */
+    .summary-bar {
+        position: sticky;
+        bottom: 0;
+        background: white;
+        border-top: 1px solid #e5e7eb;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+
+    .summary-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    @media (max-width: 768px) {
+        .student-row {
+            flex-wrap: wrap;
+        }
+
+        .student-info {
+            flex: 1;
+        }
+
+        .remarks-input {
+            flex: 1 1 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Sticky Page Header with Save button -->
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div style="margin-left: 15px;">
+
+                <p>
+                    <i class="bi bi-calendar3 me-1"></i>
+                    <!--
+                    attendance_date|date:"F j, Y" formats the date
+                    Example: "January 15, 2025"
+                    -->
+                    {{ attendance_date|date:"l, F j, Y" }}
+                    &nbsp;·&nbsp;
+                    {{ student_data|length }} students
+                    {% if not is_new %}
+                    &nbsp;·&nbsp;
+                    <span style="color: #f59e0b; font-weight:600;">
+                        <i class="bi bi-pencil me-1"></i>Editing existing record
+                    </span>
+                    {% endif %}
+                </p>
+            </div>
+
+            <!-- Save button at the top (for convenience) -->
+            <button type="submit" form="attendanceForm" class="btn-save">
+                <i class="bi bi-check-lg"></i> Save Attendance
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    <!-- Quick Action Buttons -->
+    <div class="quick-actions">
+        <span>Mark all as:</span>
+        <button type="button" class="btn-quick btn-quick-present" onclick="markAll('P')">
+            <i class="bi bi-check-circle me-1"></i>All Present
+        </button>
+        <button type="button" class="btn-quick btn-quick-absent" onclick="markAll('A')">
+            <i class="bi bi-x-circle me-1"></i>All Absent
+        </button>
+        <button type="button" class="btn-quick btn-quick-late" onclick="markAll('L')">
+            <i class="bi bi-clock me-1"></i>All Late
+        </button>
+    </div>
+
+    <!--
+    THE ATTENDANCE FORM
+    ===================
+    id="attendanceForm" is needed because the Save button above
+    uses form="attendanceForm" to submit this form remotely.
+    -->
+    <form method="POST" action="" id="attendanceForm">
+        {% csrf_token %}
+
+        <div class="attendance-table">
+            <div class="table-header-bar">
+                <h6>
+                    <i class="bi bi-people me-2"></i>Students
+                </h6>
+                <span class="student-count-badge">
+                    {{ student_data|length }} students
+                </span>
+            </div>
+
+            <!--
+            LOOP through each student.
+            student_data is a list of dicts:
+            {
+              'student': <Student object>,
+              'current_status': 'P',
+              'current_remarks': ''
+            }
+            -->
+            {% for item in student_data %}
+            <div class="student-row" id="row-{{ item.student.pk }}">
+
+                <!-- Row number -->
+                <div style="color:#d1d5db; font-size:0.8rem; width:24px; text-align:right; flex-shrink:0;">
+                    {{ forloop.counter }}
+                </div>
+
+                <!-- Avatar -->
+                <div class="student-avatar
+                    {% if item.student.gender == 'M' %}avatar-male{% else %}avatar-female{% endif %}">
+                    {{ item.student.first_name|slice:":1" }}{{ item.student.last_name|slice:":1" }}
+                </div>
+
+                <!-- Student Name & ID -->
+                <div class="student-info">
+                    <div class="student-name-text">{{ item.student.get_full_name }}</div>
+                    <div class="student-id-small">{{ item.student.student_id }}</div>
+                </div>
+
+                <!-- Status Radio Buttons -->
+                <!--
+                Each student gets their own radio group.
+                The name is "status_<student_pk>" — unique per student.
+                When the form submits, we read each student's status
+                in the view using: request.POST.get(f'status_{student.pk}')
+                -->
+                <div class="status-group">
+
+                    <!-- PRESENT -->
+                    <input type="radio" class="status-option" name="status_{{ item.student.pk }}"
+                        id="P_{{ item.student.pk }}" value="P" {% if item.current_status == 'P' %}{% endif %}>
+                    <label for="P_{{ item.student.pk }}" class="status-label">
+                        <i class="bi bi-check-circle"></i> Present
+                    </label>
+
+                    <!-- ABSENT -->
+                    <input type="radio" class="status-option" name="status_{{ item.student.pk }}"
+                        id="A_{{ item.student.pk }}" value="A" {% if item.current_status == 'A' %}checked{% endif %}>
+                    <label for="A_{{ item.student.pk }}" class="status-label">
+                        <i class="bi bi-x-circle"></i> Absent
+                    </label>
+
+                    <!-- LATE -->
+                    <input type="radio" class="status-option" name="status_{{ item.student.pk }}"
+                        id="L_{{ item.student.pk }}" value="L" {% if item.current_status == 'L' %}checked{% endif %}>
+                    <label for="L_{{ item.student.pk }}" class="status-label">
+                        <i class="bi bi-clock"></i> Late
+                    </label>
+
+                    <!-- EXCUSED -->
+                    <input type="radio" class="status-option" name="status_{{ item.student.pk }}"
+                        id="E_{{ item.student.pk }}" value="E" {% if item.current_status == 'E' %}checked{% endif %}>
+                    <label for="E_{{ item.student.pk }}" class="status-label">
+                        <i class="bi bi-journal-check"></i> Excused
+                    </label>
+
+                </div>
+
+                <!-- Remarks input -->
+                <input type="text" name="remarks_{{ item.student.pk }}" class="remarks-input"
+                    placeholder="Remarks (optional)" value="{{ item.current_remarks }}">
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </form>
+</div>
+
+<!-- Live Summary Bar (sticky at bottom) -->
+<div class="summary-bar">
+    <strong style="font-size:0.85rem; color:#374151;">Live Count:</strong>
+
+    <div class="summary-item">
+        <div class="summary-dot" style="background:#10b981;"></div>
+        <span style="color:#065f46;">Present: <span id="countP">0</span></span>
+    </div>
+    <div class="summary-item">
+        <div class="summary-dot" style="background:#ef4444;"></div>
+        <span style="color:#991b1b;">Absent: <span id="countA">0</span></span>
+    </div>
+    <div class="summary-item">
+        <div class="summary-dot" style="background:#f59e0b;"></div>
+        <span style="color:#92400e;">Late: <span id="countL">0</span></span>
+    </div>
+    <div class="summary-item">
+        <div class="summary-dot" style="background:#6366f1;"></div>
+        <span style="color:#3730a3;">Excused: <span id="countE">0</span></span>
+    </div>
+    <div class="summary-item" style="margin-left:auto;">
+        <span style="color:#6b7280;">
+            Total: {{ student_data|length }}
+        </span>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    /*
+    MARK ALL button
+    ================
+    When teacher clicks "All Present", this sets every student
+    to that status by checking the correct radio button.
+    */
+    function markAll(status) {
+        const radios = document.querySelectorAll(
+            `input[type="radio"][value="${status}"]`
+        );
+        radios.forEach(radio => {
+            radio.checked = true;
+        });
+        updateCounts(); // refresh the summary bar
+    }
+
+    /*
+    LIVE COUNTER
+    =============
+    Counts how many students are marked P/A/L/E
+    and updates the summary bar at the bottom.
+    Runs every time any radio button changes.
+    */
+    function updateCounts() {
+        const counts = { P: 0, A: 0, L: 0, E: 0 };
+
+        // Find all checked radio buttons
+        document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+            if (counts.hasOwnProperty(radio.value)) {
+                counts[radio.value]++;
+            }
+        });
+
+        // Update the display
+        document.getElementById('countP').textContent = counts.P;
+        document.getElementById('countA').textContent = counts.A;
+        document.getElementById('countL').textContent = counts.L;
+        document.getElementById('countE').textContent = counts.E;
+    }
+
+    // Run count on page load (in case editing existing attendance)
+    updateCounts();
+
+    // Update count every time a radio changes
+    document.addEventListener('change', function (e) {
+        if (e.target.type === 'radio') {
+            updateCounts();
+
+            /*
+            ROW HIGHLIGHT
+            ==============
+            When status changes, briefly flash the row
+            to give visual confirmation.
+            */
+            const row = e.target.closest('.student-row');
+            if (row) {
+                row.style.background = '#f0fdf4';
+                setTimeout(() => row.style.background = '', 600);
+            }
+        }
+    });
+</script>
+{% endblock %}

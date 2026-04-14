@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Reports{% endblock %}
+
+{% block title %}Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 0;
+        margin-bottom: 36px;
+    }
+
+    .page-header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .select-card {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .select-card h2 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+    }
+
+    .select-card p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-bottom: 28px;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-select,
+    .form-control {
+        border: 1.5px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 8px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+        border-color: #4B2E2B;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        outline: none;
+    }
+
+    .btn-generate {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 14px 32px;
+        font-size: 1rem;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-generate:hover {
+        background: #a06947;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    /* sections sidebar */
+    .sections-sidebar {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .sidebar-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .section-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid #f9fafb;
+        text-decoration: none;
+        transition: background 0.15s;
+        cursor: pointer;
+    }
+
+    .section-item:last-child {
+        border-bottom: none;
+    }
+
+    .section-item:hover {
+        background: #f8fafc;
+    }
+
+    .section-item-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .section-item-grade {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container" style="margin-left: 15px;">
+        <h1>
+            <i class="bi bi-bar-chart-line me-2 text-[#4B2E2B]"></i>Attendance Reports
+        </h1>
+        <p>Generate a monthly attendance summary for any section</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+
+        <!-- LEFT: Form -->
+        <div class="col-md-7">
+            <div class="select-card">
+                <h2>Generate Monthly Report</h2>
+                <p>
+                    Select a section and month to see each student's
+                    attendance summary including their attendance rate.
+                </p>
+
+                <form method="POST" action="">
+                    {% csrf_token %}
+
+                    <!-- Section -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-collection me-1"></i>Section
+                        </label>
+                        {{ form.section }}
+                        {% if form.section.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for e in form.section.errors %}{{ e }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Month -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-calendar3 me-1"></i>Month
+                        </label>
+                        {{ form.month }}
+                        {% if form.month.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for e in form.month.errors %}{{ e }}{% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="text-muted small mt-2">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Only months where attendance was taken will show data.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-generate">
+                        <i class="bi bi-bar-chart-line me-2"></i>
+                        Generate Report
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: Quick section links -->
+        <div class="col-md-5">
+            <div class="sections-sidebar">
+                <div class="sidebar-header">
+                    <i class="bi bi-collection me-1"></i>Your Sections
+                </div>
+
+                {% if teacher_sections %}
+                {% for section in teacher_sections %}
+                <div class="section-item" onclick="selectSection('{{ section.pk }}')">
+                    <div>
+                        <div class="section-item-name">{{ section.name }}</div>
+                        <div class="section-item-grade">
+                            {{ section.grade_level }} · S.Y. {{ section.school_year }}
+                        </div>
+                    </div>
+                    <i class="bi bi-arrow-right" style="color:#d1d5db;"></i>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div style="padding:24px; text-align:center; color:#9ca3af; font-size:0.875rem;">
+                    No sections yet.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-set month to current month on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const monthInput = document.querySelector('input[type="month"]');
+        if (monthInput && !monthInput.value) {
+            const now = new Date();
+            const year = now.getFullYear();
+            // getMonth() is 0-based, so add 1
+            // padStart(2,'0') ensures "01" not "1"
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            monthInput.value = `${year}-${month}`;
+        }
+    });
+
+    /*
+    When teacher clicks a section in the sidebar,
+    auto-select it in the dropdown.
+    */
+    function selectSection(sectionPk) {
+        const select = document.querySelector('select');
+        if (select) {
+            select.value = sectionPk;
+        }
+    }
+</script>
+{% endblock %}

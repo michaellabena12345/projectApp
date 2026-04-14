@@ -1,0 +1,383 @@
+{% extends 'base.html' %} 
+{% block title %}Teacher Login — Student Attendance{% endblock %} 
+
+{% block extra_css %}
+<style>
+  body {
+    background: #f0f4ff;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .login-wrapper {
+    margin: 20px auto 0;
+    display: flex;
+    width: 900px;
+    min-height: 440px;
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  }
+
+  /* ── LEFT SIDE: brand panel ── */
+  .login-brand {
+    width: 380px;
+    background: #4B2E2B;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* decorative circles */
+  /* .login-brand::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    top: -80px;
+    right: -80px;
+  } */
+
+  /* .login-brand::after {
+    content: "";
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    bottom: -60px;
+    left: -60px;
+  } */
+
+  .brand-icon {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 28px;
+  }
+
+  .brand-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .brand-subtitle {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  .brand-features li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    opacity: 0.85;
+    margin-bottom: 12px;
+    list-style: none;
+  }
+
+  .brand-features li i {
+    font-size: 15px;
+  }
+
+  /* ── RIGHT SIDE: form panel ── */
+  .login-form-panel {
+    flex: 1;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px 48px;
+  }
+
+  .login-form-panel h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+  }
+
+  .login-form-panel .subtext {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+  }
+
+  /* form fields */
+  .form-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    border: 1.5px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+
+  .form-control:focus {
+    border-color: #4B2E2B;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    outline: none;
+  }
+
+  /* password wrapper (for show/hide button) */
+  .password-wrapper {
+    position: relative;
+  }
+
+  .toggle-pw {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .toggle-pw:hover {
+    color: #374151;
+  }
+
+  /* error messages */
+  .field-error {
+    color: #dc2626;
+    font-size: 0.78rem;
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* submit button */
+  .btn-signin {
+    background: #8C5A3C;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      transform 0.1s,
+      box-shadow 0.2s;
+  }
+
+  .btn-signin:hover {
+    background: #a06947;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-signin:active {
+    transform: translateY(0);
+  }
+
+  .form-check-label {
+    font-size: 0.85rem;
+    color: #6b7280;
+  }
+
+  .form-check-input:checked {
+    background-color: #2563eb;
+    border-color: #2563eb;
+  }
+
+  .forgot-link {
+    font-size: 0.85rem;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .forgot-link:hover {
+    text-decoration: underline;
+  }
+
+  /* hide left panel on small screens */
+  @media (max-width: 700px) {
+    .login-brand {
+      display: none;
+    }
+
+    .login-wrapper {
+      width: 100%;
+      border-radius: 0;
+      min-height: 100vh;
+    }
+
+    .login-form-panel {
+      padding: 40px 24px;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="login-wrapper">
+  <!-- ═══════════════ LEFT: BRAND PANEL ═══════════════ -->
+  <div class="login-brand">
+    <div style="position: relative; z-index: 1">
+      <div class="brand-icon">
+        <i class="bi bi-mortarboard-fill"></i>
+      </div>
+
+      <div class="brand-title">Student Attendance System</div>
+      <div class="brand-subtitle">
+        A simple and effective tool for teachers to track student attendance by
+        section.
+      </div>
+
+      <ul class="brand-features ps-0">
+        <li>
+          <i class="bi bi-check-circle-fill"></i> Mark attendance per section
+        </li>
+        <li><i class="bi bi-people-fill"></i> Manage student groups</li>
+        <li><i class="bi bi-bar-chart-fill"></i> View attendance reports</li>
+        <li><i class="bi bi-shield-check"></i> Secure teacher accounts</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═══════════════ RIGHT: LOGIN FORM ═══════════════ -->
+  <div class="login-form-panel">
+    <h2>Teacher Login</h2>
+    <p class="subtext">Sign in to manage your class attendance</p>
+
+    <!--
+            method="POST"    → send data securely (not visible in URL)
+            action=""        → submit to this same URL
+            {% csrf_token %} → REQUIRED security token, protects against attacks
+        -->
+    <form method="POST" action="" id="loginForm" novalidate>
+      {% csrf_token %}
+
+      <!-- USERNAME -->
+      <div class="mb-3">
+        <label class="form-label">
+          <i class="bi bi-person me-1"></i>Username
+        </label>
+        <!--
+                    {{ form.username }} renders the <input> tag.
+                    The class, placeholder we set in forms.py appear here.
+                -->
+        {{ form.username }}
+
+        <!-- Show validation errors if any -->
+        {% if form.username.errors %} {% for error in form.username.errors %}
+        <div class="field-error">
+          <i class="bi bi-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="mb-3">
+        <label class="form-label">
+          <i class="bi bi-lock me-1"></i>Password
+        </label>
+        <div class="password-wrapper">
+          {{ form.password }}
+          <!-- Show/hide password toggle -->
+          <button
+            type="button"
+            class="toggle-pw"
+            id="togglePw"
+            title="Show password"
+          >
+            <i class="bi bi-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+
+        <!-- Wrong username/password error appears here -->
+        {% if form.non_field_errors %} {% for error in form.non_field_errors %}
+        <div class="field-error mt-2">
+          <i class="bi bi-exclamation-circle"></i> {{ error }}
+        </div>
+        {% endfor %} {% endif %}
+      </div>
+
+      <!-- REMEMBER ME + FORGOT PASSWORD -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="form-check">
+          {{ form.remember_me }}
+          <label
+            class="form-check-label"
+            for="{{ form.remember_me.id_for_label }}"
+          >
+            Keep me signed in
+          </label>
+        </div>
+        <a href="#" class="forgot-link">Forgot password?</a>
+      </div>
+
+      <!-- SIGN IN BUTTON -->
+      <button type="submit" class="btn-signin" id="signinBtn">
+        <span id="btnNormal">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </span>
+        <span id="btnLoading" style="display: none">
+          <span class="spinner-border spinner-border-sm me-2"></span>Signing
+          in...
+        </span>
+      </button>
+    </form>
+
+    <!-- Footer note -->
+    <p class="text-center text-muted mt-4 mb-0" style="font-size: 0.8rem">
+      Only registered teachers can log in.<br />
+      Contact your administrator for access.
+    </p>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // Show/hide password
+  document.getElementById("togglePw").addEventListener("click", function () {
+    const pw = document.querySelector("#id_password");
+    const icon = document.getElementById("eyeIcon");
+    if (pw.type === "password") {
+      pw.type = "text";
+      icon.className = "bi bi-eye-slash";
+    } else {
+      pw.type = "password";
+      icon.className = "bi bi-eye";
+    }
+  });
+
+  // Show loading spinner when form submits
+  document.getElementById("loginForm").addEventListener("submit", function () {
+    document.getElementById("btnNormal").style.display = "none";
+    document.getElementById("btnLoading").style.display = "inline";
+    document.getElementById("signinBtn").disabled = true;
+  });
+</script>
+{% endblock %}

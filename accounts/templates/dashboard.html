@@ -1,0 +1,752 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Dashboard{% endblock %}
+{% block title %}Dashboard — AttendTrack{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Stat cards row ── */
+    .stat-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 15px 10px 15px 20px;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .stat-card:hover {
+        box-shadow: 0 4px 20px rgba(239, 226, 218, 0.703);
+        transform: translateY(-2px);
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    .stat-value {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    /* ── Section cards ── */
+    .section-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-bottom: 28px;
+    }
+
+    .section-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .section-card:hover {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+        transform: translateY(-2px);
+    }
+
+    .section-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+
+    .section-grade-badge {
+        font-size: 0.72rem;
+        font-weight: 700;
+        background: rgba(192, 133, 82, 0.11);
+        color: #4B2E2B;
+        padding: 4px 10px;
+        border-radius: 20px;
+    }
+
+    .att-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        margin-top: 4px;
+    }
+
+    .att-dot-done { background: #16a34a; }
+    .att-dot-none { background: #e5e7eb; }
+
+    .section-name-text {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 3px;
+    }
+
+    .section-meta {
+        font-size: 0.775rem;
+        color: var(--text-muted);
+        margin-bottom: 14px;
+    }
+
+    .section-card-footer {
+        display: flex;
+        gap: 8px;
+        padding-top: 14px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .sc-btn {
+        flex: 1;
+        text-align: center;
+        padding: 7px 10px;
+        border-radius: 8px;
+        font-size: 0.775rem;
+        font-weight: 600;
+        transition: all 0.15s;
+        border: 1.5px solid;
+    }
+
+    .sc-btn-primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    .sc-btn-primary:hover {
+        background: #C08552;
+        color: #FFF8F0;
+        border-color: #C08552;
+    }
+
+    .sc-btn-outline {
+        border-color: var(--border);
+        color: var(--text-muted);
+        background: white;
+    }
+
+    .sc-btn-outline:hover {
+        border-color: #C08552;
+        color: var(--text);
+    }
+
+    /* ── Welcome banner ── */
+    .welcome-banner {
+        background:#4B2E2B;
+        border-radius: 5px;
+        padding: 26px 30px;
+        color: white;
+        margin-bottom: 28px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    /* .welcome-banner::before {
+        content: '';
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: rgba(241, 28, 28, 0.05);
+        top: -80px;
+        right: -60px;
+        pointer-events: none;
+    } */
+
+    .welcome-title {
+        font-family: 'Poppins', sans-serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .welcome-sub {
+        font-size: 0.855rem;
+        opacity: 0.8;
+        margin: 0;
+    }
+
+    .welcome-action {
+        background: white;
+        color: var(--primary);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-size: 0.855rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        flex-shrink: 0;
+    }
+
+    .welcome-action:hover {
+        opacity: 0.9;
+        color: var(--primary);
+    }
+
+    /* ── Section headers ── */
+    .sec-heading {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sec-heading a {
+        font-size: 0.775rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    /* ── Recent sessions list ── */
+    .recent-list {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .recent-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 20px;
+        border-bottom: 1px solid #f8fafc;
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+
+    .recent-row:last-child { border-bottom: none; }
+    .recent-row:hover { background: #f8fafc; }
+
+    .recent-date {
+        flex: 0 0 44px;
+        text-align: center;
+        background: #f1f5f9;
+        border-radius: 8px;
+        padding: 6px 4px;
+    }
+
+    .recent-date .rd-day {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1;
+    }
+
+    .recent-date .rd-mon {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .recent-section { flex: 1; min-width: 0; }
+
+    .recent-section-name {
+        font-size: 0.855rem;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .recent-section-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+
+    .mini-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .mp {
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+
+    .mp-P { background: #dcfce7; color: #15803d; }
+    .mp-A { background: #fee2e2; color: #b91c1c; }
+    .mp-L { background: #fef9c3; color: #b45309; }
+    .mp-E { background: #ede9fe; color: #6d28d9; }
+
+    /* Empty state */
+    .empty-box {
+        background: var(--white);
+        border: 2px dashed var(--border);
+        border-radius: 14px;
+        padding: 48px 20px;
+        text-align: center;
+    }
+
+    .empty-box i {
+        font-size: 36px;
+        color: #cbd5e1;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .empty-box h6 {
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 6px;
+    }
+
+    .empty-box p {
+        color: var(--text-muted);
+        font-size: 0.84rem;
+        margin-bottom: 16px;
+    }
+
+    .btn-create-section {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 9px;
+        padding: 9px 18px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-create-section:hover {
+        background: var(--primary-hover);
+        color: white;
+    }
+
+    /* ── At-Risk Panel ── */
+    .atrisk-panel {
+        margin-top: 12px;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 12px;
+    }
+
+    .atrisk-heading {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .atrisk-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 20px;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .badge-risk  { background: #fee2e2; color: #b91c1c; }
+    .badge-safe  { background: #dcfce7; color: #15803d; }
+    .badge-none  { background: #f1f5f9; color: #94a3b8; }
+
+    .atrisk-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    .atrisk-name {
+        font-size: 0.73rem;
+        color: var(--text);
+        font-weight: 500;
+        flex: 0 0 108px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .atrisk-bar-wrap {
+        flex: 1;
+        background: #f1f5f9;
+        border-radius: 20px;
+        height: 6px;
+        overflow: hidden;
+    }
+
+    .atrisk-bar-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width 0.5s ease;
+    }
+
+    .bar-safe { background: #16a34a; }
+    .bar-risk { background: #dc2626; }
+    .bar-warn { background: #f59e0b; }
+
+    .atrisk-pct {
+        font-size: 0.72rem;
+        font-weight: 700;
+        flex: 0 0 38px;
+        text-align: right;
+    }
+
+    .pct-safe { color: #16a34a; }
+    .pct-risk { color: #dc2626; }
+    .pct-none { color: #94a3b8; }
+
+    .divider-dashed {
+        border: none;
+        border-top: 1px dashed #e2e8f0;
+        margin: 7px 0;
+    }
+
+    .no-sessions-note {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 6px 0 2px;
+    }
+
+    .view-full-link {
+        display: block;
+        text-align: center;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--primary);
+        margin-top: 8px;
+        text-decoration: none;
+    }
+
+    .view-full-link:hover {
+        text-decoration: underline;
+        color: var(--primary);
+    }
+
+    /* Today summary pills inside section card */
+    .today-summary {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-pad">
+
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div>
+            <div class="welcome-title">
+                Good day, {{ user.get_full_name|default:user.username }}! 👋
+            </div>
+            <p class="welcome-sub">
+                {% if total_taken_today > 0 %}
+                    You've taken attendance for {{ total_taken_today }}
+                    section{{ total_taken_today|pluralize }} today.
+                {% else %}
+                    You haven't taken attendance yet today.
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'attendance_select' %}" class="welcome-action">
+            <i class="bi bi-clipboard-plus me-1"></i>Take Attendance
+        </a>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards">
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(192, 133, 82, 0.11);">
+                <i class="bi bi-collection-fill" style="color:#4B2E2B;"></i>
+            </div>
+            <div class="stat-value">{{ total_sections }}</div>
+            <div class="stat-label">My Sections</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(82, 192, 120, 0.11);">
+                <i class="bi bi-people-fill" style="color:#16a34a;"></i>
+            </div>
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(231, 154, 106, 0.11);">
+                <i class="bi bi-clipboard-check-fill" style="color:#ca8a04;"></i>
+            </div>
+            <div class="stat-value">{{ total_taken_today }}</div>
+            <div class="stat-label">Attendance Taken Today</div>
+        </div>
+
+        <!-- NEW: At-Risk Stat Card -->
+        <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(220, 38, 38, 0.08);">
+                <i class="bi bi-exclamation-triangle-fill" style="color:#dc2626;"></i>
+            </div>
+            <div class="stat-value" style="color: {% if total_at_risk > 0 %}#dc2626{% else %}var(--text){% endif %};">
+                {{ total_at_risk }}
+            </div>
+            <div class="stat-label">At-Risk This Month</div>
+        </div>
+
+    </div>
+
+    <!-- My Sections -->
+    <div class="sec-heading">
+        <span>
+            <i class="bi bi-collection me-2 text-[#4B2E2B]"></i>My Sections
+        </span>
+        <a href="{% url 'section_create' %}">
+            <i class="bi bi-plus me-1"></i>New Section
+        </a>
+    </div>
+
+    {% if section_data %}
+    <div class="section-cards">
+        {% for item in section_data %}
+        <div class="section-card">
+
+            <!-- Card Top: Grade Badge + Attendance Dot -->
+            <div class="section-card-top">
+                <span class="section-grade-badge">
+                    {{ item.section.grade_level }}
+                </span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <div style="margin-bottom:3px;"
+                         class="att-dot {% if item.took_attendance_today %}att-dot-done{% else %}att-dot-none{% endif %}">
+                    </div>
+                    <span style="font-size:0.7rem; color:var(--text-muted);">
+                        {% if item.took_attendance_today %}Done today{% else %}Not yet today{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Section Name & Meta -->
+            <div class="section-name-text">{{ item.section.name }}</div>
+            <div class="section-meta">
+                S.Y. {{ item.section.school_year }}
+                &nbsp;·&nbsp;
+                <strong>{{ item.student_count }}</strong> student{{ item.student_count|pluralize }}
+                {% if item.last_session %}
+                &nbsp;·&nbsp; Last: {{ item.last_session.date|date:"M d" }}
+                {% endif %}
+            </div>
+
+            <!-- Today's Summary Pills (only if attendance was taken today) -->
+            {% if item.took_attendance_today %}
+            <div class="today-summary">
+                {% if item.today_summary.present > 0 %}
+                <span class="mp mp-P">{{ item.today_summary.present }} Present</span>
+                {% endif %}
+                {% if item.today_summary.absent > 0 %}
+                <span class="mp mp-A">{{ item.today_summary.absent }} Absent</span>
+                {% endif %}
+                {% if item.today_summary.late > 0 %}
+                <span class="mp mp-L">{{ item.today_summary.late }} Late</span>
+                {% endif %}
+                {% if item.today_summary.excused > 0 %}
+                <span class="mp mp-E">{{ item.today_summary.excused }} Excused</span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- ── At-Risk Panel ── -->
+            <div class="atrisk-panel">
+                <div class="atrisk-heading">
+                    <div style="display: flex; flex-direction: column; align-items: center;">
+                        <span>Attendance Rate</span>
+                        <span>{{ current_month }}</span>
+                    </div>
+                    {% if item.total_days_this_month == 0 %}
+                        <span class="atrisk-badge badge-none">No data yet</span>
+                    {% elif item.at_risk_count > 0 %}
+                        <span class="atrisk-badge badge-risk">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            {{ item.at_risk_count }} at-risk
+                        </span>
+                    {% else %}
+                        <span class="atrisk-badge badge-safe">
+                            <i class="bi bi-check-circle-fill"></i> All good
+                        </span>
+                    {% endif %}
+                </div>
+
+                {% if item.total_days_this_month == 0 %}
+                    <p class="no-sessions-note">
+                        <i class="bi bi-calendar me-1"></i>No sessions recorded this month yet.
+                    </p>
+
+                {% else %}
+                    <!-- At-Risk Students (below 75%) shown first -->
+                    {% for s in item.student_stats %}
+                        {% if s.is_at_risk %}
+                        <div class="atrisk-bar-row">
+                            <span class="atrisk-name" title="{{ s.student.get_full_name }}">
+                                {{ s.student.last_name }}, {{ s.student.first_name|slice:":1" }}.
+                            </span>
+                            <div class="atrisk-bar-wrap">
+                                <div class="atrisk-bar-fill bar-risk" style="width:{{ s.rate }}%;"></div>
+                            </div>
+                            <span class="atrisk-pct pct-risk">{{ s.rate }}%</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Divider between at-risk and safe students -->
+                    {% if item.at_risk_count > 0 %}
+                        <hr class="divider-dashed">
+                    {% endif %}
+
+                    <!-- Safe Students (75% and above) -->
+                    {% for s in item.student_stats %}
+                        {% if not s.is_at_risk and s.rate != None %}
+                        <div class="atrisk-bar-row">
+                            <span class="atrisk-name" title="{{ s.student.get_full_name }}">
+                                {{ s.student.last_name }}, {{ s.student.first_name|slice:":1" }}.
+                            </span>
+                            <div class="atrisk-bar-wrap">
+                                <div class="atrisk-bar-fill bar-safe" style="width:{{ s.rate }}%;"></div>
+                            </div>
+                            <span class="atrisk-pct pct-safe">{{ s.rate }}%</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <a href="{% url 'attendance_history' section_pk=item.section.pk %}" class="view-full-link">
+                        View full report →
+                    </a>
+                {% endif %}
+            </div>
+            <!-- ── End At-Risk Panel ── -->
+
+            <!-- Card Footer Buttons -->
+            <div class="section-card-footer">
+                <a href="{% url 'attendance_select' %}" class="sc-btn sc-btn-primary">
+                    <i class="bi bi-clipboard-check me-1"></i>Attendance
+                </a>
+                <a href="{% url 'student_list' section_pk=item.section.pk %}" class="sc-btn sc-btn-outline">
+                    <i class="bi bi-people me-1"></i>Students
+                </a>
+                <a href="{% url 'attendance_history' section_pk=item.section.pk %}" class="sc-btn sc-btn-outline">
+                    <i class="bi bi-clock-history me-1"></i>History
+                </a>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- No sections yet -->
+    <div class="empty-box" style="margin-bottom: 28px;">
+        <i class="bi bi-collection"></i>
+        <h6>No sections yet</h6>
+        <p>Create your first section to get started.</p>
+        <a href="{% url 'section_create' %}" class="btn-create-section">
+            <i class="bi bi-plus-lg"></i> Create Section
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Recent Attendance Sessions -->
+    <div class="sec-heading">
+        <span>
+            <i class="bi bi-clock-history me-2 text-[#4B2E2B]"></i>Recent Attendance
+        </span>
+    </div>
+
+    {% if recent_sessions %}
+    <div class="recent-list">
+        {% for item in recent_sessions %}
+        <a href="{% url 'attendance_detail' session_pk=item.session.pk %}" class="recent-row">
+
+            <div class="recent-date">
+                <div class="rd-day">{{ item.session.date|date:"d" }}</div>
+                <div class="rd-mon">{{ item.session.date|date:"M" }}</div>
+            </div>
+
+            <div class="recent-section">
+                <div class="recent-section-name">
+                    {{ item.session.section.grade_level }} —
+                    {{ item.session.section.name }}
+                </div>
+                <div class="recent-section-meta">
+                    {{ item.session.date|date:"l, F j, Y" }}
+                    &nbsp;·&nbsp; {{ item.summary.total }} students
+                </div>
+            </div>
+
+            <div class="mini-pills">
+                {% if item.summary.present > 0 %}
+                <span class="mp mp-P">{{ item.summary.present }}P</span>
+                {% endif %}
+                {% if item.summary.absent > 0 %}
+                <span class="mp mp-A">{{ item.summary.absent }}A</span>
+                {% endif %}
+                {% if item.summary.late > 0 %}
+                <span class="mp mp-L">{{ item.summary.late }}L</span>
+                {% endif %}
+                {% if item.summary.excused > 0 %}
+                <span class="mp mp-E">{{ item.summary.excused }}E</span>
+                {% endif %}
+            </div>
+
+            <i class="bi bi-chevron-right" style="color:#cbd5e1; font-size:13px; flex-shrink:0;"></i>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-box">
+        <i class="bi bi-calendar-x"></i>
+        <h6>No attendance records yet</h6>
+        <p>Start taking attendance for your sections.</p>
+        <a href="{% url 'attendance_select' %}" class="btn-create-section">
+            <i class="bi bi-clipboard-plus"></i> Take First Attendance
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

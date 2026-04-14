@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Attendance History{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i><span class="crumb-current">
+{{section.grade_level }} — {{ section.name }}</span>{% endblock %}
+
+{% block title %}Attendance History — {{ section.name }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 0;
+        margin-bottom: 32px;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .breadcrumb-nav a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .page-header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .btn-take {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 10px 20px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-take:hover {
+        background: #a06947;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    /* History list */
+    .history-card {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .history-row {
+        display: flex;
+        align-items: center;
+        padding: 16px 24px;
+        border-bottom: 1px solid #f3f4f6;
+        gap: 20px;
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+
+    .history-row:last-child {
+        border-bottom: none;
+    }
+
+    .history-row:hover {
+        background: #f8fafc;
+    }
+
+    .date-block {
+        flex: 0 0 100px;
+        text-align: center;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 10px;
+    }
+
+    .date-block .day {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #111827;
+        line-height: 1;
+    }
+
+    .date-block .month {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .date-block .weekday {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    /* mini status pills */
+    .mini-pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1;
+        align-items: center;
+    }
+
+    .mini-pill {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .pill-P {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .pill-A {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .pill-L {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .pill-E {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .view-arrow {
+        color: #d1d5db;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    /* empty state */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state i {
+        font-size: 44px;
+        color: #d1d5db;
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .empty-state h6 {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+
+    .empty-state p {
+        color: #9ca3af;
+        font-size: 0.875rem;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div style="margin-left: 15px;">
+
+                <h1>
+                    <i class="bi bi-clock-history me-2 text-[#4B2E2B]"></i>
+                    Attendance History
+                </h1>
+                <p>
+                    {{ section.grade_level }} — {{ section.name }}
+                    &nbsp;·&nbsp; S.Y. {{ section.school_year }}
+                    &nbsp;·&nbsp; {{ total_sessions }} session{{ total_sessions|pluralize }}
+                </p>
+            </div>
+            <a href="{% url 'attendance_select' %}" class="btn-take">
+                <i class="bi bi-clipboard-plus"></i> Take Attendance
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    {% if sessions_with_summary %}
+    <div class="history-card">
+
+        {% for item in sessions_with_summary %}
+        <!--
+        Each row is a link to the detail page for that session.
+        We use the session's pk to build the URL.
+        -->
+        <a href="{% url 'attendance_detail' session_pk=item.session.pk %}" class="history-row">
+
+            <!-- Date Block -->
+            <div class="date-block">
+                <div class="day">{{ item.session.date|date:"d" }}</div>
+                <div class="month">{{ item.session.date|date:"M Y" }}</div>
+                <div class="weekday">{{ item.session.date|date:"l" }}</div>
+            </div>
+
+            <!-- Status Summary Pills -->
+            <div class="mini-pills">
+                {% if item.summary.present > 0 %}
+                <span class="mini-pill pill-P">
+                    <i class="bi bi-check-circle"></i>
+                    {{ item.summary.present }} Present
+                </span>
+                {% endif %}
+
+                {% if item.summary.absent > 0 %}
+                <span class="mini-pill pill-A">
+                    <i class="bi bi-x-circle"></i>
+                    {{ item.summary.absent }} Absent
+                </span>
+                {% endif %}
+
+                {% if item.summary.late > 0 %}
+                <span class="mini-pill pill-L">
+                    <i class="bi bi-clock"></i>
+                    {{ item.summary.late }} Late
+                </span>
+                {% endif %}
+
+                {% if item.summary.excused > 0 %}
+                <span class="mini-pill pill-E">
+                    <i class="bi bi-journal-check"></i>
+                    {{ item.summary.excused }} Excused
+                </span>
+                {% endif %}
+
+                <span style="color:#9ca3af; font-size:0.78rem; margin-left:4px;">
+                    of {{ item.summary.total }} students
+                </span>
+            </div>
+
+            <i class="bi bi-chevron-right view-arrow"></i>
+        </a>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <!-- Empty state: no attendance sessions yet -->
+    <div class="history-card">
+        <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <h6>No attendance records yet</h6>
+            <p>Start taking attendance for this section.</p>
+            <a href="{% url 'attendance_select' %}" class="btn-take">
+                <i class="bi bi-clipboard-plus me-1"></i>Take First Attendance
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

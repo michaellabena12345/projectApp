@@ -1,0 +1,616 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Reports{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i><span class="crumb-current">
+{{ section.name}} — {{ first_day|date:"F Y" }}</span>{% endblock %}
+
+{% block title %}Report — {{ section.name }} — {{ first_day|date:"F Y" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 20px 0;
+        margin-bottom: 28px;
+    }
+
+    .breadcrumb-nav {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .breadcrumb-nav a {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .page-header h1 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.82rem;
+        margin: 3px 0 0;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+        margin-bottom: 28px;
+    }
+
+    .summary-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 18px;
+        text-align: center;
+    }
+
+    .summary-card .s-value {
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 5px;
+    }
+
+    .summary-card .s-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6b7280;
+    }
+
+    /* The report table wrapper — scrollable horizontally */
+    .report-table-wrap {
+        background: white;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        overflow-x: auto;
+        /* allows horizontal scrolling for many columns */
+    }
+
+    /*
+    THE REPORT TABLE
+    =================
+    This table can be VERY wide when there are many session days.
+    We make it scrollable horizontally.
+    */
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+        white-space: nowrap;
+        /* prevent text wrapping in cells */
+        min-width: 600px;
+    }
+
+    /* Freeze the student name column on scroll */
+    .col-student {
+        position: sticky;
+        left: 0;
+        background: white;
+        z-index: 2;
+        min-width: 180px;
+    }
+
+    thead .col-student {
+        background: #f9fafb;
+        z-index: 3;
+    }
+
+    .report-table thead th {
+        background: #f9fafb;
+        padding: 10px 12px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        border-bottom: 2px solid #e5e7eb;
+        text-align: center;
+    }
+
+    .report-table thead th.col-student {
+        text-align: left;
+    }
+
+    .report-table tbody tr {
+        border-bottom: 1px solid #f3f4f6;
+        transition: background 0.1s;
+    }
+
+    .report-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .report-table tbody tr:hover .col-student {
+        background: #fafafa;
+    }
+
+    .report-table tbody tr:hover td:not(.col-student) {
+        background: #fafafa;
+    }
+
+    .report-table tbody td {
+        padding: 10px 12px;
+        text-align: center;
+        vertical-align: middle;
+        border-right: 1px solid #f3f4f6;
+    }
+
+    .report-table tbody td:last-child {
+        border-right: none;
+    }
+
+    /* Student name cell */
+    .student-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+    }
+
+    .student-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .avatar-male {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .avatar-female {
+        background: #fce7f3;
+        color: #be185d;
+    }
+
+    .student-name-cell {
+        font-weight: 600;
+        color: #111827;
+        font-size: 0.82rem;
+        line-height: 1.3;
+    }
+
+    .student-id-cell {
+        font-size: 0.7rem;
+        color: #9ca3af;
+    }
+
+    /* Daily status cells */
+    .status-cell {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        font-weight: 700;
+        margin: 0 auto;
+    }
+
+    .status-P {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .status-A {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .status-L {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .status-E {
+        background: #e0e7ff;
+        color: #3730a3;
+    }
+
+    .status-none {
+        background: #f3f4f6;
+        color: #d1d5db;
+        font-size: 0.65rem;
+    }
+
+    /* Totals columns */
+    .total-P {
+        color: #065f46;
+        font-weight: 700;
+    }
+
+    .total-A {
+        color: #991b1b;
+        font-weight: 700;
+    }
+
+    .total-L {
+        color: #92400e;
+        font-weight: 700;
+    }
+
+    .total-E {
+        color: #3730a3;
+        font-weight: 700;
+    }
+
+    /* Rate badge */
+    .rate-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .rate-excellent {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .rate-good {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .rate-warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .rate-danger {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    /* Date header in the table */
+    .date-header {
+        writing-mode: horizontal-tb;
+    }
+
+    .date-day {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #374151;
+        display: block;
+    }
+
+    .date-weekday {
+        font-size: 0.65rem;
+        color: #9ca3af;
+        font-weight: 500;
+        display: block;
+    }
+
+    /* No data state */
+    .no-data-card {
+        background: white;
+        border-radius: 14px;
+        border: 2px dashed #e5e7eb;
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .no-data-card i {
+        font-size: 44px;
+        color: #d1d5db;
+        display: block;
+        margin-bottom: 14px;
+    }
+
+    .no-data-card h5 {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .no-data-card p {
+        color: #9ca3af;
+        font-size: 0.875rem;
+        margin-bottom: 20px;
+    }
+
+    .btn-back {
+        color: #8C5A3C;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        border: 1.5px solid #8C5A3C;
+        padding: 9px 20px;
+        border-radius: 5px;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-back:hover {
+        background: #8C5A3C;
+        color: white;
+    }
+
+    /* Legend */
+    .legend {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-top: 16px;
+        padding: 14px 20px;
+        background: white;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.78rem;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .legend-dot {
+        width: 22px;
+        height: 22px;
+        border-radius: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.68rem;
+        font-weight: 700;
+    }
+
+    @media (max-width: 576px) {
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2" style="margin-left: 15px;">
+            <div>
+                <h1>
+                    <i class="bi bi-bar-chart-line me-2 text-[#4B2E2B]"></i>
+                    {{ section.grade_level }} — {{ section.name }}
+                </h1>
+                <p>
+                    Monthly Report · {{ first_day|date:"F Y" }}
+                    {% if not no_data %}
+                    &nbsp;·&nbsp; {{ total_students }} students
+                    &nbsp;·&nbsp; {{ total_sessions }} session{{ total_sessions|pluralize }}
+                    {% endif %}
+                </p>
+            </div>
+            <a href="{% url 'report_select' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Back to Reports
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+
+    {% if no_data %}
+    <!-- ══════════════ NO DATA STATE ══════════════ -->
+    <div class="no-data-card">
+        <i class="bi bi-calendar-x"></i>
+        <h5>No attendance records found</h5>
+        <p>
+            No attendance was taken for
+            <strong>{{ section.grade_level }} - {{ section.name }}</strong>
+            in <strong>{{ first_day|date:"F Y" }}</strong>.
+        </p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a href="{% url 'attendance_select' %}" class="btn-back">
+                <i class="bi bi-clipboard-plus"></i> Take Attendance
+            </a>
+            <a href="{% url 'report_select' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Try Another Month
+            </a>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- ══════════════ SUMMARY CARDS ══════════════ -->
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="s-value" style="color:#2563eb;">{{ total_students }}</div>
+            <div class="s-label">Students</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="s-value" style="color:#10b981;">{{ overall.P }}</div>
+            <div class="s-label">Total Present</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="s-value" style="color:#ef4444;">{{ overall.A }}</div>
+            <div class="s-label">Total Absent</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="s-value" style="color:#f59e0b;">{{ overall.L }}</div>
+            <div class="s-label">Total Late</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="s-value"style="color:{% if avg_rate >= 90 %}#10b981{% elif avg_rate >= 75 %}#2563eb{% elif avg_rate >= 60 %}#f59e0b{% else %}#ef4444{% endif %};">
+                {{ avg_rate }}%
+            </div>
+            <div class="s-label">Avg. Rate</div>
+        </div>
+
+    </div>
+
+    <!-- ══════════════ REPORT TABLE ══════════════ -->
+    <div class="report-table-wrap">
+        <table class="report-table">
+
+            <!-- TABLE HEADER ROW -->
+            <thead>
+                <tr>
+                    <!-- Frozen student name column -->
+                    <th class="col-student" style="text-align:left;">
+                        Student
+                    </th>
+
+                    <!--
+                    One column per session date.
+                    sessions is a QuerySet ordered by date.
+                    We show the day number and weekday abbreviation.
+                    -->
+                    {% for session in sessions %}
+                    <th>
+                        <div class="date-header">
+                            <span class="date-day">{{ session.date|date:"d" }}</span>
+                            <span class="date-weekday">{{ session.date|date:"D" }}</span>
+                        </div>
+                    </th>
+                    {% endfor %}
+
+                    <!-- Totals columns -->
+                    <th style="color:#10b981;">P</th>
+                    <th style="color:#ef4444;">A</th>
+                    <th style="color:#f59e0b;">L</th>
+                    <th style="color:#6366f1;">E</th>
+
+                    <!-- Rate column -->
+                    <th>Rate</th>
+                </tr>
+            </thead>
+
+            <!-- TABLE BODY -->
+            <tbody>
+                <!--
+                report_data is a list of dicts built in the view.
+                Each dict has: student, daily, totals, rate, rate_class
+                -->
+                {% for row in report_data %}
+                <tr>
+
+                    <!-- Frozen student name cell -->
+                    <td class="col-student">
+                        <div class="student-cell">
+                            <div class="student-avatar
+                                {% if row.student.gender == 'M' %}avatar-male{% else %}avatar-female{% endif %}">
+                                {{ row.student.first_name|slice:":1" }}{{ row.student.last_name|slice:":1" }}
+                            </div>
+                            <div>
+                                <div class="student-name-cell">
+                                    {{ row.student.get_full_name }}
+                                </div>
+                                <div class="student-id-cell">
+                                    {{ row.student.student_id }}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+
+                    <!--
+                    Daily status cells.
+                    row.daily is a list of dicts:
+                    { 'date': date, 'status': 'P'/'A'/'L'/'E'/None }
+                    -->
+                    {% for day in row.daily %}
+                    <td>
+                        {% if day.status %}
+                        <div class="status-cell status-{{ day.status }}">
+                            {{ day.status }}
+                        </div>
+                        {% else %}
+                        <!--
+                            No record means attendance wasn't
+                            recorded for this student on this day.
+                            Show a dash.
+                            -->
+                        <div class="status-cell status-none">—</div>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+
+                    <!-- Totals -->
+                    <td class="total-P">{{ row.totals.P }}</td>
+                    <td class="total-A">{{ row.totals.A }}</td>
+                    <td class="total-L">{{ row.totals.L }}</td>
+                    <td class="total-E">{{ row.totals.E }}</td>
+
+                    <!-- Attendance Rate Badge -->
+                    <td>
+                        <span class="rate-badge rate-{{ row.rate_class }}">
+                            {{ row.rate }}%
+                        </span>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="legend">
+        <span style="font-size:0.78rem; font-weight:700; color:#374151; margin-right:4px;">
+            Legend:
+        </span>
+        <div class="legend-item">
+            <div class="legend-dot status-P">P</div> Present
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot status-A">A</div> Absent
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot status-L">L</div> Late
+        </div>
+        <div class="legend-item">
+            <div class="legend-dot status-E">E</div> Excused
+        </div>
+        <div class="legend-item">
+            <!-- <div class="legend-dot status-none">—</div> No record -->
+        </div>
+        <div class="legend-item" style="margin-left:auto;">
+            <span style="color:#6b7280;">
+                <!-- Rate = (Present + Late) ÷ Total Sessions -->
+            </span>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

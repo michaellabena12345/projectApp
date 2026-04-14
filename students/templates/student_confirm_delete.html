@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}My Sections{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i><span class="crumb-current">Remove
+    Student</span>{% endblock %}
+
+{% block title %}Remove Student{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .confirm-card {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #fecaca;
+        padding: 10px;
+        max-width: 460px;
+        margin: 20px auto 40px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    .warning-icon {
+        width: 64px;
+        height: 64px;
+        background: #fef2f2;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 26px;
+        color: #ef4444;
+    }
+
+    .confirm-card h3 {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+
+    .confirm-card p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-bottom: 0;
+    }
+
+    .student-info {
+        background: #f9fafb;
+        border-radius: 10px;
+        padding: 16px;
+        margin: 20px 0;
+        text-align: left;
+        font-size: 0.875rem;
+    }
+
+    .student-info .info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+        color: #374151;
+    }
+
+    .student-info .info-row span:first-child {
+        color: #9ca3af;
+        font-weight: 500;
+    }
+
+    .student-info .info-row span:last-child {
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .warning-note {
+        background: #fef2f2;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.8rem;
+        color: #991b1b;
+        margin-bottom: 24px;
+        text-align: left;
+    }
+
+    .btn-confirm-delete {
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 11px 24px;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .btn-confirm-delete:hover {
+        background: #dc2626;
+    }
+
+    .btn-cancel-link {
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 11px 20px;
+        border-radius: 10px;
+        transition: background 0.2s;
+    }
+
+    .btn-cancel-link:hover {
+        background: #f3f4f6;
+        color: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="confirm-card">
+
+        <div class="warning-icon">
+            <i class="bi bi-person-x"></i>
+        </div>
+
+        <h3>Remove this student?</h3>
+        <p>You are about to remove the following student:</p>
+
+        <div class="student-info">
+            <div class="info-row">
+                <span>Name</span>
+                <span>{{ student.get_full_name }}</span>
+            </div>
+            <div class="info-row">
+                <span>Student ID</span>
+                <span>{{ student.student_id }}</span>
+            </div>
+            <div class="info-row">
+                <span>Section</span>
+                <span>{{ section.grade_level }} - {{ section.name }}</span>
+            </div>
+            <div class="info-row">
+                <span>School Year</span>
+                <span>{{ section.school_year }}</span>
+            </div>
+        </div>
+
+        <div class="warning-note">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            This will permanently delete the student and all their attendance records. This cannot be undone.
+        </div>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+            <div class="d-flex justify-content-center gap-2">
+                <button type="submit" class="btn-confirm-delete">
+                    <i class="bi bi-person-x me-1"></i>Yes, Remove
+                </button>
+                <a href="{% url 'student_list' section_pk=section.pk %}" class="btn-cancel-link">Cancel</a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

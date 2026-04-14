@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}My Sections{% endblock %}
+{% block breadcrumb_current %}<i class="bi bi-chevron-right crumb-sep"></i><span class="crumb-current">{{ page_title }}</span>{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
+
+
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        max-width: 580px;
+         margin: 20px auto 40px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-card-header {
+        margin-bottom: 32px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+    .form-card-header h2 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+
+    .form-card-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 0;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 6px;
+    }
+
+    .form-control,
+    .form-select {
+        border: 1.5px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 8px;
+        font-size: 0.9rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+        border-color: #4B2E2B;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .field-error {
+        color: #dc2626;
+        font-size: 0.78rem;
+        margin-top: 5px;
+    }
+
+    .btn-submit {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 12px 28px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-submit:hover {
+        background: #a06947;
+        transform: translateY(-1px);
+    }
+
+    .btn-cancel {
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 0.875rem;
+        padding: 12px 20px;
+        border-radius: 10px;
+        transition: background 0.2s;
+        font-weight: 500;
+    }
+
+    .btn-cancel:hover {
+        background: #f3f4f6;
+        color: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="form-card">
+
+        <!-- Header -->
+        <div class="form-card-header">
+            <h2>
+                <i class="bi bi-collection me-2 text-[#4B2E2B]"></i>{{ page_title }}
+            </h2>
+            <p>Fill in the details for this class section</p>
+        </div>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+
+            <!-- Grade Level -->
+            <div class="mb-3">
+                <label class="form-label">Grade Level *</label>
+                {{ form.grade_level }}
+                {% if form.grade_level.errors %}
+                <div class="field-error">
+                    {% for error in form.grade_level.errors %}
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Section Name -->
+            <div class="mb-3">
+                <label class="form-label">Section Name *</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                <div class="field-error">
+                    {% for error in form.name.errors %}
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- School Year -->
+            <div class="mb-3">
+                <label class="form-label">School Year *</label>
+                {{ form.school_year }}
+                {% if form.school_year.errors %}
+                <div class="field-error">
+                    {% for error in form.school_year.errors %}
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <label class="form-label">Description (optional)</label>
+                {{ form.description }}
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex align-items-center gap-2">
+                <button type="submit" class="btn-submit">
+                    <i class="bi bi-check-lg me-1"></i>{{ btn_label }}
+                </button>
+                <a href="{% url 'section_list' %}" class="btn-cancel">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

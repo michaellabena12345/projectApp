@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+{% block breadcrumb_root %}Take Attendance{% endblock %}
+
+{% block title %}Take Attendance{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: #f8fafc;
+    }
+
+    .page-header {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 24px 0;
+        margin-bottom: 36px;
+    }
+
+    .page-header h1 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .page-header p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 4px 0 0;
+    }
+
+    .select-card {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #e5e7eb;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    .select-card h2 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 6px;
+    }
+
+    .select-card p {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-bottom: 28px;
+    }
+
+    .form-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-select,
+    .form-control {
+        border: 1.5px solid #e5e7eb;
+        border-radius: 5px;
+        padding: 8px;
+        font-size: 0.95rem;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-select:focus,
+    .form-control:focus {
+        border-color: #4B2E2B;
+        box-shadow: 0 0 0 3px rgba(92, 133, 82, 0.1);
+        outline: none;
+    }
+
+    .btn-proceed {
+        background: #8C5A3C;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        padding: 14px 32px;
+        font-size: .8rem;
+        font-weight: 600;
+        width: 100%;
+        cursor: pointer;
+        margin-top: 8px;
+        transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-proceed:hover {
+        background: #a06947;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Sections sidebar list */
+    .sections-sidebar {
+        background: white;
+        border-radius: 5px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .sidebar-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f3f4f6;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .section-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 20px;
+        border-bottom: 1px solid #f9fafb;
+        text-decoration: none;
+        transition: background 0.15s;
+    }
+
+    .section-item:last-child {
+        border-bottom: none;
+    }
+
+    .section-item:hover {
+        background: #f8fafc;
+    }
+
+    .section-item-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .section-item-grade {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    .section-arrow {
+        color: #d1d5db;
+        font-size: 12px;
+    }
+
+    .no-sections {
+        padding: 24px 20px;
+        text-align: center;
+        color: #9ca3af;
+        font-size: 0.875rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container" style="margin-left: 15px;">
+        <h1><i class="bi bi-clipboard-check me-2 text-[#4B2E2B]"></i>Take Attendance</h1>
+        <p>Select a section and date to begin marking attendance</p>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+
+        <!-- LEFT: Selection Form -->
+        <div class="col-md-7">
+            <div class="select-card">
+                <h2>Select Section & Date</h2>
+                <p>Choose which class and date you want to take attendance for.</p>
+
+                <form method="POST" action="">
+                    {% csrf_token %}
+
+                    <!-- Section Dropdown -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-collection me-1"></i>Section
+                        </label>
+                        {{ form.section }}
+                        {% if form.section.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for e in form.section.errors %}{{ e }}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Date Picker -->
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-calendar3 me-1"></i>Date
+                        </label>
+                        {{ form.date }}
+                        {% if form.date.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for e in form.date.errors %}{{ e }}{% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="text-muted small mt-2">
+                            <i class="bi bi-info-circle me-1"></i>
+                            You can take attendance for today or any past date.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-proceed">
+                        <i class="bi bi-arrow-right-circle me-2"></i>
+                        Proceed to Attendance Sheet
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: Quick Section List -->
+        <div class="col-md-5">
+            <div class="sections-sidebar">
+                <div class="sidebar-header">
+                    <i class="bi bi-collection me-1"></i>Your Sections
+                </div>
+
+                {% if teacher_sections %}
+                {% for section in teacher_sections %}
+                <!--
+                    Clicking a section here links to its attendance history.
+                    We'll build this view too.
+                    -->
+                <a href="{% url 'attendance_history' section_pk=section.pk %}" class="section-item">
+                    <div>
+                        <div class="section-item-name">{{ section.name }}</div>
+                        <div class="section-item-grade">
+                            {{ section.grade_level }} · S.Y. {{ section.school_year }}
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right section-arrow"></i>
+                </a>
+                {% endfor %}
+                {% else %}
+                <div class="no-sections">
+                    <i class="bi bi-collection d-block mb-2" style="font-size:24px;"></i>
+                    No sections yet.<br>
+                    <a href="{% url 'section_create' %}" style="color:#2563eb;">Create one first</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-set date to today when page loads
+    document.addEventListener('DOMContentLoaded', function () {
+        const dateInput = document.querySelector('input[type="date"]');
+        if (dateInput && !dateInput.value) {
+            // Get today's date in YYYY-MM-DD format
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+        }
+    });
+</script>
+{% endblock %}
